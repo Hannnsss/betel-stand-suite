@@ -1,0 +1,12 @@
+{
+  "name": "betel-stand-suite",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local POS, inventory, purchases, expenses, and daily profit dashboard for a betel nut stand.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

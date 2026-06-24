@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#114b5f">
+    <title>檳榔攤管理系統</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">今日營運</p>
+          <h1 id="storeName">檳榔攤管理系統</h1>
+        </div>
+        <div class="top-actions">
+          <span id="todayLabel" class="date-pill">--</span>
+          <button class="ghost-button" id="refreshButton" type="button" title="重新整理">↻</button>
+        </div>
+      </header>
+
+      <nav class="tabs" aria-label="主要功能">
+        <button class="tab active" data-tab="dashboard" type="button">總覽</button>
+        <button class="tab" data-tab="checkout" type="button">結帳</button>
+        <button class="tab" data-tab="inventory" type="button">庫存</button>
+        <button class="tab" data-tab="purchases" type="button">進貨</button>
+        <button class="tab" data-tab="expenses" type="button">支出</button>
+        <button class="tab" data-tab="records" type="button">紀錄</button>
+      </nav>
+
+      <main>
+        <section class="panel active" id="dashboardPanel">
+          <div class="metric-grid">
+            <article class="metric accent-green">
+              <span>今日營收</span>
+              <strong id="salesTotal">$0</strong>
+            </article>
+            <article class="metric accent-blue">
+              <span>今日毛利</span>
+              <strong id="grossProfit">$0</strong>
+            </article>
+            <article class="metric accent-red">
+              <span>今日支出</span>
+              <strong id="expensesTotal">$0</strong>
+            </article>
+            <article class="metric accent-dark">
+              <span>今日淨利</span>
+              <strong id="netProfit">$0</strong>
+            </article>
+          </div>
+
+          <div class="two-column">
+            <section class="work-surface">
+              <div class="section-title">
+                <h2>低庫存提醒</h2>
+                <span id="lowStockCount">0 項</span>
+              </div>
+              <div id="lowStockList" class="compact-list empty">目前沒有低庫存商品</div>
+            </section>
+
+            <section class="work-surface">
+              <div class="section-title">
+                <h2>今日概況</h2>
+                <span id="salesCount">0 筆</span>
+              </div>
+              <div class="stat-lines">
+                <div><span>售出數量</span><strong id="itemsSold">0</strong></div>
+                <div><span>庫存成本</span><strong id="inventoryValue">$0</strong></div>
+                <div><span>現金</span><strong id="cashTotal">$0</strong></div>
+                <div><span>轉帳/其他</span><strong id="otherPayTotal">$0</strong></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="panel" id="checkoutPanel">
+          <div class="checkout-layout">
+            <section class="work-surface">
+              <div class="section-title">
+                <h2>商品快速結帳</h2>
+                <input id="productSearch" class="search-input" type="search" placeholder="搜尋商品">
+              </div>
+              <div id="productGrid" class="product-grid"></div>
+            </section>
+
+            <aside class="work-surface checkout-cart">
+              <div class="section-title">
+                <h2>本次結帳</h2>
+                <button id="clearCartButton" class="ghost-button small" type="button">清空</button>
+              </div>
+              <div id="cartItems" class="cart-items empty">尚未加入商品</div>
+              <label class="field">
+                <span>付款方式</span>
+                <select id="paymentMethod">
+                  <option value="cash">現金</option>
+                  <option value="transfer">轉帳</option>
+                  <option value="linepay">Line Pay</option>
+                  <option value="other">其他</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>備註</span>
+                <input id="saleNote" type="text" placeholder="可空白">
+              </label>
+              <div class="cart-total">
+                <span>合計</span>
+                <strong id="cartTotal">$0</strong>
+              </div>
+              <button id="checkoutButton" class="primary-button" type="button">完成結帳</button>
+            </aside>
+          </div>
+        </section>
+
+        <section class="panel" id="inventoryPanel">
+          <div class="two-column">
+            <section class="work-surface">
+              <div class="section-title">
+                <h2>商品資料</h2>
+                <span id="productCount">0 項</span>
+              </div>
+              <form id="productForm" class="form-grid">
+                <input type="hidden" id="productId">
+                <label class="field">
+                  <span>名稱</span>
+                  <input id="productName" required type="text" placeholder="例如 招牌檳榔">
+                </label>
+                <label class="field">
+                  <span>分類</span>
+                  <input id="productCategory" type="text" placeholder="檳榔 / 飲料 / 香菸">
+                </label>
+                <label class="field">
+                  <span>售價</span>
+                  <input id="productPrice" required min="0" type="number" inputmode="numeric">
+                </label>
+                <label class="field">
+                  <span>成本</span>
+                  <input id="productCost" required min="0" type="number" inputmode="numeric">
+                </label>
+                <label class="field">
+                  <span>目前庫存</span>
+                  <input id="productStock" required min="0" step="0.001" type="number" inputmode="decimal">
+                </label>
+                <label class="field">
+                  <span>低庫存提醒</span>
+                  <input id="productLowStock" required min="0" step="0.001" type="number" inputmode="decimal">
+                </label>
+                <label class="toggle-field">
+                  <input id="productActive" type="checkbox" checked>
+                  <span>上架中</span>
+                </label>
+                <div class="form-actions">
+                  <button class="secondary-button" id="resetProductButton" type="button">新增模式</button>
+                  <button class="primary-button" type="submit">儲存商品</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="work-surface">
+              <div class="section-title">
+                <h2>庫存清單</h2>
+                <input id="inventorySearch" class="search-input" type="search" placeholder="搜尋庫存">
+              </div>
+              <div id="inventoryTable" class="table-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="panel" id="purchasesPanel">
+          <div class="two-column">
+            <section class="work-surface">
+              <div class="section-title">
+                <h2>新增進貨</h2>
+              </div>
+              <form id="purchaseForm" class="form-grid">
+                <label class="field wide">
+                  <span>商品</span>
+                  <select id="purchaseProduct"></select>
+                </label>
+                <label class="field">
+                  <span>數量</span>
+                  <input id="purchaseQuantity" required min="0.001" step="0.001" type="number" inputmode="decimal">
+                </label>
+                <label class="field">
+                  <span>單位成本</span>
+                  <input id="purchaseUnitCost" required min="0" type="number" inputmode="numeric">
+                </label>
+                <label class="field">
+                  <span>供應商</span>
+                  <input id="purchaseSupplier" type="text" placeholder="可空白">
+                </label>
+                <label class="field">
+                  <span>備註</span>
+                  <input id="purchaseNote" type="text" placeholder="可空白">
+                </label>
+                <button class="primary-button wide" type="submit">加入進貨</button>
+              </form>
+            </section>
+
+            <section class="work-surface">
+              <div class="section-title">
+                <h2>盤點調整</h2>
+              </div>
+              <form id="adjustmentForm" class="form-grid">
+                <label class="field wide">
+                  <span>商品</span>
+                  <select id="adjustmentProduct"></select>
+                </label>
+                <label class="field">
+                  <span>調整數量</span>
+                  <input id="adjustmentDelta" required step="0.001" type="number" inputmode="decimal" placeholder="-2 或 5">
+                </label>
+                <label class="field">
+                  <span>原因</span>
+                  <input id="adjustmentReason" type="text" placeholder="盤點 / 報廢 / 贈送">
+                </label>
+                <label class="field wide">
+                  <span>備註</span>
+                  <input id="adjustmentNote" type="text" placeholder="可空白">
+                </label>
+                <button class="secondary-button wide" type="submit">儲存調整</button>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section class="panel" id="expensesPanel">
+          <div class="two-column">
+            <section class="work-surface">
+              <div class="section-title">
+                <h2>新增支出</h2>
+              </div>
+              <form id="expenseForm" class="form-grid">
+                <label class="field">
+                  <span>類別</span>
+                  <input id="expenseCategory" required type="text" placeholder="租金 / 水電 / 雜支">
+                </label>
+                <label class="field">
+                  <span>金額</span>
+                  <input id="expenseAmount" required min="1" type="number" inputmode="numeric">
+                </label>
+                <label class="field wide">
+                  <span>備註</span>
+                  <input id="expenseNote" type="text" placeholder="可空白">
+                </label>
+                <button class="primary-button wide" type="submit">加入支出</button>
+              </form>
+            </section>
+
+            <section class="work-surface">
+              <div class="section-title">
+                <h2>今日損益</h2>
+              </div>
+              <div class="profit-stack">
+                <div><span>營收</span><strong id="profitSales">$0</strong></div>
+                <div><span>成本</span><strong id="profitCost">$0</strong></div>
+                <div><span>毛利</span><strong id="profitGross">$0</strong></div>
+                <div><span>支出</span><strong id="profitExpense">$0</strong></div>
+                <div class="net"><span>淨利</span><strong id="profitNet">$0</strong></div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="panel" id="recordsPanel">
+          <div class="records-grid">
+            <section class="work-surface">
+              <div class="section-title">
+                <h2>結帳紀錄</h2>
+              </div>
+              <div id="salesRecords" class="record-list"></div>
+            </section>
+            <section class="work-surface">
+              <div class="section-title">
+                <h2>進貨紀錄</h2>
+              </div>
+              <div id="purchaseRecords" class="record-list"></div>
+            </section>
+            <section class="work-surface">
+              <div class="section-title">
+                <h2>支出紀錄</h2>
+              </div>
+              <div id="expenseRecords" class="record-list"></div>
+            </section>
+            <section class="work-surface">
+              <div class="section-title">
+                <h2>調整紀錄</h2>
+              </div>
+              <div id="adjustmentRecords" class="record-list"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>
