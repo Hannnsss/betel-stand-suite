@@ -4,7 +4,9 @@ const state = {
   cart: new Map(),
   activeTab: "dashboard",
   productSearch: "",
-  inventorySearch: ""
+  inventorySearch: "",
+  localMode: false,
+  localModeNotified: false
 };
 
 const moneyFormat = new Intl.NumberFormat("zh-TW", {
@@ -42,24 +44,46 @@ function toast(message) {
 }
 
 async function api(path, options = {}) {
-  const response = await fetch(path, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...(options.headers || {})
-    }
-  });
-  const payload = await response.json();
-  if (!response.ok) {
-    throw new Error(payload.error || "操作失敗");
+  if (state.localMode && window.demoApi) {
+    return window.demoApi.request(path, options);
   }
-  return payload;
+
+  try {
+    const response = await fetch(path, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      }
+    });
+    const contentType = response.headers.get("content-type") || "";
+    if (!contentType.includes("application/json")) {
+      throw new Error("伺服器回應格式不正確");
+    }
+
+    const payload = await response.json();
+    if (!response.ok) {
+      throw new Error(payload.error || "操作失敗");
+    }
+    return payload;
+  } catch (error) {
+    const method = (options.method || "GET").toUpperCase();
+    if (method === "GET" && path === "/api/state" && window.demoApi) {
+      state.localMode = true;
+      return window.demoApi.request(path, options);
+    }
+    throw error;
+  }
 }
 
 async function loadState() {
   const data = await api("/api/state");
   state.data = data;
   render();
+  if (state.localMode && !state.localModeNotified) {
+    state.localModeNotified = true;
+    toast("展示模式：資料只存在這個瀏覽器");
+  }
 }
 
 function productById(id) {

@@ -45,3 +45,21 @@ DATA_DIR=/var/data
 資料會存在 `DATA_DIR` 裡的 `store.json`。部署到 Render 或 Railway 時，`DATA_DIR` 必須放在 persistent disk / volume 裡。
 
 更完整的部署步驟請看 `DEPLOY.md`。
+
+## GitHub Pages 展示
+
+如果只是先給合夥人看畫面，可以放 GitHub Pages。
+
+GitHub repo 進入 `Settings` -> `Pages`：
+
+- Source 選 `Deploy from a branch`
+- Branch 選 `main`
+- Folder 選 `/root`
+
+開啟後網址通常會像：
+
+```text
+https://你的帳號.github.io/你的repo名稱/
+```
+
+GitHub Pages 沒有後台伺服器，所以會自動進入展示模式。展示模式的資料只存在每個人的瀏覽器，不會同步到別人的手機，也不適合正式營業使用。

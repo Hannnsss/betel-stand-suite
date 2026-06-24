@@ -8,6 +8,18 @@ Railway 也可以，速度快、介面簡單，但要另外在服務上加 Volum
 
 Vercel、Netlify 比較適合純前端網站，這套有結帳和庫存寫入，不建議直接放那類平台。
 
+## GitHub Pages 展示版
+
+只是先給合夥人看畫面，可以用 GitHub Pages。
+
+1. 到 GitHub repo 的 `Settings`。
+2. 進入 `Pages`。
+3. Source 選 `Deploy from a branch`。
+4. Branch 選 `main`，Folder 選 `/root`。
+5. 儲存後等 GitHub 產生網址。
+
+GitHub Pages 會自動用展示模式。展示模式的資料只存在每個人的瀏覽器，不會跨裝置同步，也沒有真正的伺服器資料庫。
+
 ## Render 上線步驟
 
 1. 把這個資料夾放到 GitHub。
